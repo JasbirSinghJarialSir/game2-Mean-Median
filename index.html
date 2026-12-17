@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stats Quest: Mean & Median Challenge</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      margin: 0; padding: 20px; background: var(--bg); color: var(--text);
+      min-height: 100vh; display: flex; justify-content: center; align-items: flex-start;
+    }
+    .container { width: 100%; max-width: 720px; }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4); margin-bottom: 20px;
+      border: 1px solid #334155;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.8rem; color: var(--accent); }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+    input[type="text"] {
+      width: 100%; padding: 12px 14px; margin: 8px 0 14px; border-radius: 10px;
+      border: 1px solid #475569; background: #0f172a; color: var(--text); font-size: 1rem;
+    }
+    button {
+      background: var(--accent); color: #0f172a; border: none; padding: 12px 22px;
+      border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:hover { opacity: 0.92; }
+    button:active { transform: scale(0.98); }
+    .btn-secondary { background: #334155; color: var(--text); }
+    .hud {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 16px; font-size: 0.9rem;
+    }
+    .pill {
+      background: #0f172a; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid #334155; font-weight: 600;
+    }
+    .pill.streak { border-color: var(--warning); color: var(--warning); }
+    .pill.timer { border-color: var(--accent); color: var(--accent); }
+    .progress-bar {
+      width: 100%; height: 8px; background: #0f172a; border-radius: 99px;
+      overflow: hidden; margin-bottom: 18px;
+    }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
+    .badge-level {
+      display: inline-block; font-size: 0.78rem; padding: 4px 10px;
+      border-radius: 6px; background: #334155; color: var(--accent);
+      font-weight: 700; margin-bottom: 10px; text-transform: uppercase;
+    }
+    .question-text { font-size: 1.12rem; line-height: 1.5; margin-bottom: 14px; }
+    table.data-table {
+      width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 0.9rem;
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid #475569; padding: 7px 8px; text-align: center;
+    }
+    table.data-table th { background: #0f172a; color: var(--accent); }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px) { .options { grid-template-columns: 1fr; } }
+    .opt-btn {
+      background: #0f172a; color: var(--text); border: 2px solid #334155;
+      padding: 14px; border-radius: 12px; text-align: left; font-weight: 600;
+      cursor: pointer; transition: border-color 0.2s, background 0.2s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .opt-btn.correct { border-color: var(--success); background: rgba(34,197,94,0.18); }
+    .opt-btn.wrong { border-color: var(--danger); background: rgba(239,68,68,0.18); }
+    .feedback {
+      margin-top: 16px; padding: 14px; border-radius: 10px;
+      background: #0f172a; border-left: 4px solid var(--accent); font-size: 0.95rem;
+    }
+    .hidden { display: none; }
+    .lb-row {
+      display: flex; justify-content: space-between; padding: 9px 12px;
+      border-bottom: 1px solid #334155; font-size: 0.92rem;
+    }
+    .lb-row:first-child { font-weight: 700; color: var(--warning); }
+    .result-badge {
+      font-size: 1.5rem; font-weight: 800; color: var(--warning); margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- START SCREEN -->
+  <div id="start-screen" class="card">
+    <h1>📊 Stats Quest: Mean & Median</h1>
+    <div class="subtitle">BCA 2nd Semester • Probability & Statistics • Prof. Jasbir Singh</div>
+    <p style="font-size:0.95rem; color:#cbd5e1;">
+      Conquer <strong>8 real-world challenges</strong> across Individual, Discrete, and Continuous series.
+      Answer faster and build streaks to earn bonus XP and climb the live class leaderboard!
+    </p>
+    <label for="player-name">Student Name</label>
+    <input type="text" id="player-name" placeholder="e.g., Aarav Sharma" />
+    <label for="player-roll">Roll Number</label>
+    <input type="text" id="player-roll" placeholder="e.g., BCA24-018" />
+    <button onclick="startGame()">Start Mission 🚀</button>
+    <button class="btn-secondary" style="margin-left:8px;" onclick="loadLeaderboard('start-lb')">Refresh Leaderboard</button>
+    <div id="start-lb" style="margin-top:20px;"></div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen" class="card hidden">
+    <div class="hud">
+      <div class="pill" id="hud-q">Q 1 / 8</div>
+      <div class="pill" id="hud-score">XP: 0</div>
+      <div class="pill streak" id="hud-streak">🔥 0</div>
+      <div class="pill timer" id="hud-timer">⏱️ 60s</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="badge-level" id="q-level">Level 1</div>
+    <div class="question-text" id="q-text"></div>
+    <div id="q-table"></div>
+    <div class="options" id="q-options"></div>
+    <div id="q-feedback" class="feedback hidden"></div>
+    <button id="next-btn" class="hidden" style="margin-top:16px;" onclick="nextQuestion()">Next Challenge →</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen" class="card hidden">
+    <h1>🏆 Mission Complete!</h1>
+    <div id="res-player" class="subtitle"></div>
+    <div class="result-badge" id="res-badge"></div>
+    <p id="res-stats" style="font-size:1.1rem;"></p>
+    <p id="save-status" style="font-size:0.9rem; color:var(--muted);">Saving score to Google Sheets...</p>
+    <button onclick="location.reload()">Play Again 🔄</button>
+    <h3 style="margin-top:24px; color:var(--accent);">Class Leaderboard (Top 10)</h3>
+    <div id="end-lb"></div>
+  </div>
+
+</div>
+
+<script>
+  // 🔗 PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
+  const SCRIPT_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL';
+
+  const QUESTIONS = [
+    {
+      level: 'Level 1 • Individual Series (Easy)',
+      text: 'An online grocery app recorded delivery times (in mins) for 9 orders: <strong>28, 19, 35, 22, 41, 18, 25, 30, 24</strong>. What is the <strong>median</strong> delivery time?',
+      table: '',
+      options: ['24 mins', '25 mins', '28 mins', '26.8 mins'],
+      answer: 1,
+      time: 45,
+      exp: 'Sorted: 18, 19, 22, 24, <b>25</b>, 28, 30, 35, 41. The middle (5th) value is 25 mins.'
+    },
+    {
+      level: 'Level 1 • Outlier Sensitivity (Easy)',
+      text: 'API response times (ms) for 10 requests were: <strong>42, 38, 45, 40, 39, 44, 310, 41, 43, 37</strong>. Which is the <strong>median</strong> response time?',
+      table: '',
+      options: ['41.5 ms', '42.0 ms', '67.9 ms', '40.5 ms'],
+      answer: 0,
+      time: 50,
+      exp: 'Sorted: 37, 38, 39, 40, <b>41, 42</b>, 43, 44, 45, 310. Median = (41 + 42) / 2 = 41.5 ms (unaffected by the 310 ms spike!).'
+    },
+    {
+      level: 'Level 1 • Corrected Mean (Easy)',
+      text: 'The mean weight of <strong>60 students</strong> was <strong>52.5 kg</strong>. Two weights were misread as 44 kg and 58 kg instead of <strong>64 kg and 48 kg</strong>. What is the corrected mean?',
+      table: '',
+      options: ['52.33 kg', '52.67 kg', '53.00 kg', '52.50 kg'],
+      answer: 1,
+      time: 60,
+      exp: 'Incorrect ∑X = 60 × 52.5 = 3150. Corrected ∑X = 3150 − (44 + 58) + (64 + 48) = 3160. Mean = 3160 / 60 = 52.67 kg.'
+    },
+    {
+      level: 'Level 2 • Discrete Series (Moderate)',
+      text: 'A telecom call center tracked the number of calls needed per customer to resolve a billing issue. Find the <strong>median</strong> number of calls.',
+      table: `<table class="data-table"><tr><th>Calls (x)</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><th>Customers (f)</th><td>45</td><td>38</td><td>22</td><td>10</td><td>4</td><td>1</td></tr></table>`,
+      options: ['1 call', '2 calls', '3 calls', '2.5 calls'],
+      answer: 1,
+      time: 60,
+      exp: 'N = 120, so N/2 = 60. Cumulative frequencies: 45, <b>83</b>, 105... Since 83 is just greater than 60, Median = 2 calls.'
+    },
+    {
+      level: 'Level 2 • Weighted Mean (Moderate)',
+      text: 'A data analyst candidate received these weighted scores. What is their <strong>weighted mean score</strong>?',
+      table: `<table class="data-table"><tr><th>Parameter</th><th>Score (x)</th><th>Weight (w)</th></tr><tr><td>Technical</td><td>82</td><td>4</td></tr><tr><td>Aptitude</td><td>75</td><td>2</td></tr><tr><td>Case Study</td><td>88</td><td>3</td></tr><tr><td>Interview</td><td>90</td><td>1</td></tr></table>`,
+      options: ['83.75', '83.20', '82.50', '84.10'],
+      answer: 1,
+      time: 60,
+      exp: '∑wx = 328 + 150 + 264 + 90 = 832. ∑w = 10. Weighted Mean = 832 / 10 = 83.2.'
+    },
+    {
+      level: 'Level 2 • Continuous Mean (Moderate)',
+      text: 'Using the step-deviation method, calculate the <strong>mean daily wage</strong> (in ₹) of these 50 workers.',
+      table: `<table class="data-table"><tr><th>Daily Wages (₹)</th><td>100–120</td><td>120–140</td><td>140–160</td><td>160–180</td><td>180–200</td></tr><tr><th>Workers (f)</th><td>6</td><td>8</td><td>14</td><td>12</td><td>10</td></tr></table>`,
+      options: ['₹ 150.00', '₹ 152.40', '₹ 154.80', '₹ 156.20'],
+      answer: 2,
+      time: 75,
+      exp: 'Let A = 150, h = 20. ∑fd = −12 − 8 + 0 + 12 + 20 = 12. Mean = 150 + (12/50) × 20 = ₹ 154.80.'
+    },
+    {
+      level: 'Level 3 • Continuous Median (Boss)',
+      text: 'A factory recorded monthly wages (in ₹) of 43 workers. Determine the <strong>median monthly wage</strong>.',
+      table: `<table class="data-table"><tr><th>Wages (₹)</th><td>2000–3000</td><td>3000–4000</td><td>4000–5000</td><td>5000–6000</td><td>6000–7000</td></tr><tr><th>Workers (f)</th><td>3</td><td>5</td><td>20</td><td>10</td><td>5</td></tr></table>`,
+      options: ['₹ 4500', '₹ 4675', '₹ 4725', '₹ 4450'],
+      answer: 1,
+      time: 90,
+      exp: 'N/2 = 21.5 → Median class is 4000–5000 (cf = 8). Median = 4000 + [(21.5 − 8)/20] × 1000 = ₹ 4675.'
+    },
+    {
+      level: 'Level 3 • Missing Frequencies (Boss)',
+      text: 'For N = 229 customer bills, the median bill amount is <strong>₹ 460</strong>. Find the missing frequency <strong>f₁</strong> (class 300–400).',
+      table: `<table class="data-table"><tr><th>Bill (₹)</th><td>100–200</td><td>200–300</td><td>300–400</td><td>400–500</td><td>500–600</td><td>600–700</td><td>700–800</td></tr><tr><th>Bills (f)</th><td>12</td><td>30</td><td>f₁</td><td>65</td><td>f₂</td><td>25</td><td>18</td></tr></table>`,
+      options: ['34', '45', '38', '29'],
+      answer: 0,
+      time: 90,
+      exp: '460 = 400 + [(114.5 − 42 − f₁)/65] × 100 ⇒ 39 = 72.5 − f₁ ⇒ f₁ = 33.5 ≈ 34 (and f₂ = 45).'
+    }
+  ];
+
+  let idx = 0, score = 0, correctCount = 0, streak = 0, timerId = null, timeLeft = 60;
+  let playerName = '', playerRoll = '';
+
+  function startGame() {
+    playerName = document.getElementById('player-name').value.trim();
+    playerRoll = document.getElementById('player-roll').value.trim() || '-';
+    if (!playerName) { alert('Please enter your name to start!'); return; }
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('quiz-screen').classList.remove('hidden');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = QUESTIONS[idx];
+    document.getElementById('hud-q').textContent = `Q ${idx + 1} / ${QUESTIONS.length}`;
+    document.getElementById('hud-score').textContent = `XP: ${score}`;
+    document.getElementById('hud-streak').textContent = `🔥 ${streak}`;
+    document.getElementById('progress-fill').style.width = `${(idx / QUESTIONS.length) * 100}%`;
+    document.getElementById('q-level').textContent = q.level;
+    document.getElementById('q-text').innerHTML = q.text;
+    document.getElementById('q-table').innerHTML = q.table;
+    document.getElementById('q-feedback').classList.add('hidden');
+    document.getElementById('next-btn').classList.add('hidden');
+
+    const optsEl = document.getElementById('q-options');
+    optsEl.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.textContent = opt;
+      btn.onclick = () => selectAnswer(i, btn);
+      optsEl.appendChild(btn);
+    });
+
+    clearInterval(timerId);
+    timeLeft = q.time;
+    document.getElementById('hud-timer').textContent = `⏱️ ${timeLeft}s`;
+    timerId = setInterval(() => {
+      timeLeft--;
+      document.getElementById('hud-timer').textContent = `⏱️ ${timeLeft}s`;
+      if (timeLeft <= 0) {
+        clearInterval(timerId);
+        selectAnswer(-1, null);
+      }
+    }, 1000);
+  }
+
+  function selectAnswer(chosen, btnEl) {
+    clearInterval(timerId);
+    const q = QUESTIONS[idx];
+    const buttons = document.querySelectorAll('.opt-btn');
+    buttons.forEach(b => b.disabled = true);
+
+    const fb = document.getElementById('q-feedback');
+    if (chosen === q.answer) {
+      correctCount++;
+      streak++;
+      const gained = 100 + timeLeft * 2 + (streak - 1) * 25;
+      score += gained;
+      btnEl.classList.add('correct');
+      fb.innerHTML = `✅ <strong>Correct! (+${gained} XP)</strong><br>${q.exp}`;
+      fb.style.borderLeftColor = 'var(--success)';
+    } else {
+      streak = 0;
+      if (btnEl) btnEl.classList.add('wrong');
+      buttons[q.answer].classList.add('correct');
+      fb.innerHTML = `${chosen === -1 ? '⏰ <strong>Time Up!</strong>' : '❌ <strong>Not quite!</strong>'}<br>${q.exp}`;
+      fb.style.borderLeftColor = 'var(--danger)';
+    }
+
+    document.getElementById('hud-score').textContent = `XP: ${score}`;
+    document.getElementById('hud-streak').textContent = `🔥 ${streak}`;
+    fb.classList.remove('hidden');
+    document.getElementById('next-btn').classList.remove('hidden');
+    document.getElementById('next-btn').textContent =
+      idx === QUESTIONS.length - 1 ? 'Finish & Submit Score 🏆' : 'Next Challenge →';
+  }
+
+  function nextQuestion() {
+    idx++;
+    if (idx < QUESTIONS.length) renderQuestion();
+    else finishGame();
+  }
+
+  function getBadge() {
+    const pct = correctCount / QUESTIONS.length;
+    if (pct === 1) return '🏅 Median Master';
+    if (pct >= 0.75) return '🥈 Data Strategist';
+    if (pct >= 0.5) return '🥉 Stats Challenger';
+    return '🎯 Stats Explorer';
+  }
+
+  async function finishGame() {
+    document.getElementById('quiz-screen').classList.add('hidden');
+    document.getElementById('result-screen').classList.remove('hidden');
+
+    const badge = getBadge();
+    document.getElementById('res-player').textContent = `${playerName} (Roll: ${playerRoll})`;
+    document.getElementById('res-badge').textContent = badge;
+    document.getElementById('res-stats').innerHTML =
+      `Final XP: <strong>${score}</strong> &nbsp;|&nbsp; Accuracy: <strong>${correctCount} / ${QUESTIONS.length}</strong>`;
+
+    if (SCRIPT_URL.startsWith('http')) {
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ name: playerName, rollNo: playerRoll, score, correct: correctCount, total: QUESTIONS.length, badge })
+        });
+        document.getElementById('save-status').textContent = '✅ Score saved to Google Sheets!';
+      } catch {
+        document.getElementById('save-status').textContent = '⚠️ Could not save score (check Apps Script URL).';
+      }
+      loadLeaderboard('end-lb');
+    } else {
+      document.getElementById('save-status').textContent = 'ℹ️ Add your Apps Script URL in index.html to enable live leaderboard.';
+    }
+  }
+
+  async function loadLeaderboard(targetId) {
+    const el = document.getElementById(targetId);
+    if (!SCRIPT_URL.startsWith('http')) return;
+    el.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;">Loading leaderboard...</div>';
+    try {
+      const res = await fetch(SCRIPT_URL);
+      const data = await res.json();
+      if (!data.leaderboard || !data.leaderboard.length) {
+        el.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;">No scores yet. Be the first!</div>';
+        return;
+      }
+      el.innerHTML = data.leaderboard.map((r, i) =>
+        `<div class="lb-row"><span>#${i + 1} ${r.name} (${r.rollNo})</span><span>${r.score} XP • ${r.badge}</span></div>`
+      ).join('');
+    } catch {
+      el.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;">Leaderboard unavailable.</div>';
+    }
+  }
+
+  loadLeaderboard('start-lb');
+</script>
+</body>
+</html>
